@@ -63,13 +63,25 @@ When that works:
 
 A clean build with `setup.sh` is checked on Ubuntu 26.04 and Ubuntu 24.04. The driver itself has only been run on 26.04.
 
-## Install the package (Ubuntu)
+## Install from the PPA (Ubuntu)
 
-Ready-made packages are attached to the [releases](https://github.com/legolabs/gx533c/releases). First check that the machine has the sensor ([above](#is-this-your-fingerprint-reader)), then, with the file for your Ubuntu release:
+First check that the machine has the sensor ([above](#is-this-your-fingerprint-reader)). Then:
+
+```sh
+sudo add-apt-repository ppa:agardoni/gx533c
+sudo apt install libfprint-2-tod1-gx533c
+fprintd-enroll          # enrol again: prints made with Goodix's driver do not apply
+```
+
+The [PPA](https://launchpad.net/~agardoni/+archive/ubuntu/gx533c) has packages for Ubuntu 22.04, 24.04, 26.04 and 26.10, built by Launchpad, and updates arrive with the system's. `sudo apt remove libfprint-2-tod1-gx533c` puts Goodix's driver back.
+
+## Install a downloaded package
+
+Packages are also attached to the [releases](https://github.com/legolabs/gx533c/releases). With the file for your Ubuntu release:
 
 ```sh
 sudo apt install ./libfprint-2-tod1-gx533c_*ubuntu26.04_amd64.deb   # the file you downloaded
-fprintd-enroll          # enrol again: prints made with Goodix's driver do not apply
+fprintd-enroll
 ```
 
 The package sets Goodix's driver for this sensor aside and `sudo apt remove libfprint-2-tod1-gx533c` puts it back. The packages are built without AVX2 requirements. Installing, removing and taking over from a manual install are tested in clean Ubuntu 26.04 and 24.04 containers; with a real sensor only the 26.04 build has been run.
