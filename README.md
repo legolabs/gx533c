@@ -68,7 +68,7 @@ A clean build with `setup.sh` is checked on Ubuntu 26.04 and Ubuntu 24.04. The d
 Ready-made packages are attached to the [releases](https://github.com/legolabs/gx533c/releases). First check that the machine has the sensor ([above](#is-this-your-fingerprint-reader)), then, with the file for your Ubuntu release:
 
 ```sh
-sudo apt install ./libfprint-2-tod1-gx533c_0.1.0~ubuntu26.04_amd64.deb
+sudo apt install ./libfprint-2-tod1-gx533c_*ubuntu26.04_amd64.deb   # the file you downloaded
 fprintd-enroll          # enrol again: prints made with Goodix's driver do not apply
 ```
 
