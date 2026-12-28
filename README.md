@@ -74,7 +74,7 @@ fprintd-enroll          # enrol again: prints made with Goodix's driver do not a
 
 The package sets Goodix's driver for this sensor aside and `sudo apt remove libfprint-2-tod1-gx533c` puts it back. The packages are built without AVX2 requirements. Installing, removing and taking over from a manual install are tested in clean Ubuntu 26.04 and 24.04 containers; with a real sensor only the 26.04 build has been run.
 
-To build the package yourself: `packaging/build-deb.sh 26.04` (uses docker), or `dpkg-buildpackage -b -us -uc` on the target system.
+To build the package yourself: `packaging/build-deb.sh 26.04` (uses docker), or `dpkg-buildpackage -b -us -uc` on the target system. `packaging/ppa-source.sh` and `packaging/ppa-upload.sh` make and upload the source packages for a Launchpad PPA.
 
 ## Build by hand
 

@@ -12,3 +12,4 @@ __pycache__/
 /driver/fp_test
 *.o
 /dist/
+/local/
