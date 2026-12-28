@@ -1,3 +1,15 @@
+gx533c (0.1.1) unstable; urgency=medium
+
+  * Sources formatted to libfprint's code style, so that the same files
+    build as an in-tree libfprint driver (packaging/upstream-port.sh).
+  * Variables flagged by static analysis are initialised; no change in
+    behaviour.
+  * Without /var/lib/fprint, learned maps go to the user data directory
+    instead of the user state directory.
+  * Source packages and upload script for a Launchpad PPA.
+
+ -- Legolabs srl <34338274+legolabs@users.noreply.github.com>  Mon, 28 Dec 2026 17:00:00 +0100
+
 gx533c (0.1.0) unstable; urgency=medium
 
   * First packaged version.

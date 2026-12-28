@@ -37,8 +37,11 @@ static void
 blur_masked (const float *img, const float *m, float sigma, float *out)
 {
   int r = (int) (4.0f * sigma + 0.5f);
-  float k[64], ksum = 0;
+  float k[64] = { 0 }, ksum = 0;
   static float tv[GX_PIXELS], tm[GX_PIXELS];
+
+  if (r > 31)
+    r = 31;
 
   for (int i = -r; i <= r; i++)
     ksum += k[i + r] = expf (-0.5f * (float) (i * i) / (sigma * sigma));
@@ -177,11 +180,12 @@ gx_clean (const uint16_t *frame, const uint16_t *reference, GxView *out)
 
 /* ------------------------------------------------------------------ FFT */
 
-typedef struct { float re, im; } Cx;
+typedef struct { float re, im;
+} Cx;
 
-static float  fft_cos[NF / 2], fft_sin[NF / 2];
-static int    fft_rev[NF];
-static int    fft_ready;
+static float fft_cos[NF / 2], fft_sin[NF / 2];
+static int fft_rev[NF];
+static int fft_ready;
 
 static void
 fft_init (void)
@@ -395,7 +399,8 @@ combine (float ncc, float frac, float power)
   return ncc * (power == 1.0f ? frac : sqrtf (frac));
 }
 
-typedef struct { float score, angle, tx, ty; } Cand;
+typedef struct { float score, angle, tx, ty;
+} Cand;
 
 /* Insert into a list sorted by descending score, dropping near-duplicates. */
 static void
@@ -449,7 +454,8 @@ coarse_angle (CoarseJob *job, int ai, Cx *z)
   Cand *top = job->top[ai];
 
   for (int k = 0; k < 3; k++)
-    top[k] = (Cand) { -8, 0, 0, 0 };
+    top[k] = (Cand){ -8, 0, 0, 0 }
+  ;
   /* z = rotated touch + i * rotated mask: one FFT carries both. */
   memset (z, 0, sizeof (Cx) * NF * NF);
   for (int y = 0; y < HH; y++)
@@ -690,7 +696,8 @@ elastic (const GxView *v, const GxMap *map, float ang, float tx, float ty)
   return (float) (spt / sqrt (spp * stt > 1e-6 ? spp * stt : 1e-6));
 }
 
-typedef struct { float score, ncc, frac, ang, tx, ty; } Fine;
+typedef struct { float score, ncc, frac, ang, tx, ty;
+} Fine;
 
 static Fine
 score_at (const GxView *v, const GxMap *map, float ang, float tx, float ty, float min_overlap, float power, int sparse)
@@ -850,10 +857,14 @@ gx_map_add (GxMap *map, const GxView *v, float ang, float tx, float ty)
 
   for (int i = 0; i < GX_PIXELS; i++)
     mf[i] = v->mask[i];
-  if (x0 < 0) x0 = 0;
-  if (y0 < 0) y0 = 0;
-  if (x1 >= GX_MAP) x1 = GX_MAP - 1;
-  if (y1 >= GX_MAP) y1 = GX_MAP - 1;
+  if (x0 < 0)
+    x0 = 0;
+  if (y0 < 0)
+    y0 = 0;
+  if (x1 >= GX_MAP)
+    x1 = GX_MAP - 1;
+  if (y1 >= GX_MAP)
+    y1 = GX_MAP - 1;
   for (int y = y0; y <= y1; y++)
     for (int x = x0; x <= x1; x++)
       {
@@ -1034,15 +1045,21 @@ gx_template_pack (const GxTemplate *tpl, size_t *len)
         for (int x = 0; x < GX_MAP; x++)
           if (m->mask[y * GX_MAP + x])
             {
-              if (x < x0) x0 = x;
-              if (x > x1) x1 = x;
-              if (y < y0) y0 = y;
-              if (y > y1) y1 = y;
+              if (x < x0)
+                x0 = x;
+              if (x > x1)
+                x1 = x;
+              if (y < y0)
+                y0 = y;
+              if (y > y1)
+                y1 = y;
             }
       if (x1 < 0)
         x0 = y0 = 0, x1 = y1 = -1;
-      box[0] = (uint16_t) x0; box[1] = (uint16_t) y0;
-      box[2] = (uint16_t) (x1 - x0 + 1); box[3] = (uint16_t) (y1 - y0 + 1);
+      box[0] = (uint16_t) x0;
+      box[1] = (uint16_t) y0;
+      box[2] = (uint16_t) (x1 - x0 + 1);
+      box[3] = (uint16_t) (y1 - y0 + 1);
       memcpy (buf + pos, box, 8);
       pos += 8;
       for (int y = y0; y <= y1; y++)

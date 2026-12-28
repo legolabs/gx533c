@@ -79,6 +79,11 @@ struct _GxSensor
 
 /* ------------------------------------------------------------------ util */
 
+static int fail (GxSensor   *s,
+                 int         code,
+                 const char *fmt,
+                 ...) __attribute__((format (printf, 3, 4)));
+
 static int
 fail (GxSensor *s, int code, const char *fmt, ...)
 {
@@ -122,7 +127,10 @@ le16 (const uint8_t *p)
 static void
 put32 (uint8_t *p, uint32_t v)
 {
-  p[0] = v; p[1] = v >> 8; p[2] = v >> 16; p[3] = v >> 24;
+  p[0] = v;
+  p[1] = v >> 8;
+  p[2] = v >> 16;
+  p[3] = v >> 24;
 }
 
 /* ------------------------------------------------------------- transport */
@@ -309,7 +317,7 @@ command (GxSensor *s, uint8_t cmd, const uint8_t *payload, size_t len,
     return r;
   for (;;)
     {
-      uint8_t flags, mcmd, *pack;
+      uint8_t flags = 0, mcmd, *pack;
       const uint8_t *data;
       size_t plen, dlen;
 
@@ -396,7 +404,9 @@ calib_from_otp (GxSensor *s, const uint8_t *otp)
   c->tcode = otp[23] ? otp[23] + 1 : 0;
   if (diff == 0)
     {
-      c->delta_fdt = 0; c->delta_down = 0x0d; c->delta_up = 0x0b;
+      c->delta_fdt = 0;
+      c->delta_down = 0x0d;
+      c->delta_up = 0x0b;
     }
   else
     {
@@ -408,7 +418,8 @@ calib_from_otp (GxSensor *s, const uint8_t *otp)
     }
   if (otp[17] == 0 || otp[22] == 0 || otp[31] == 0)
     {
-      c->dac_h = 0x97; c->dac_l = 0xd0;
+      c->dac_h = 0x97;
+      c->dac_l = 0xd0;
     }
   else
     {
@@ -579,7 +590,7 @@ handshake (GxSensor *s)
     return r;
   while (!SSL_is_init_finished (s->ssl))
     {
-      uint8_t flags, *pack = NULL;
+      uint8_t flags = 0, *pack = NULL;
       size_t plen = 0;
       int h;
 
@@ -590,7 +601,9 @@ handshake (GxSensor *s)
             return fail (s, GX_ERR_PROTO, "TLS handshake stalled");
         }
       else if (r != GX_OK)
-        return r;
+        {
+          return r;
+        }
       else if (flags == FLAG_TLS)
         {
           BIO_write (s->bin, pack, (int) plen);
@@ -800,7 +813,7 @@ int
 gx_sensor_wait_down (GxSensor *s, int timeout_ms)
 {
   long deadline = now_ms () + timeout_ms;
-  uint16_t areas[GX_AREAS];
+  uint16_t areas[GX_AREAS] = { 0 };
   int r;
 
   if (!s->have_idle)
@@ -814,7 +827,7 @@ gx_sensor_wait_down (GxSensor *s, int timeout_ms)
         return r;
       while (!s->down_pending && now_ms () < slice_end)
         {
-          uint8_t flags, cmd, *pack;
+          uint8_t flags = 0, cmd, *pack;
           const uint8_t *data;
           size_t plen, dlen;
 
@@ -854,7 +867,7 @@ int
 gx_sensor_wait_up (GxSensor *s, int timeout_ms)
 {
   long deadline = now_ms () + timeout_ms;
-  uint16_t areas[GX_AREAS];
+  uint16_t areas[GX_AREAS] = { 0 };
   int r;
 
   for (;;)
@@ -908,9 +921,9 @@ gx_sensor_frame (GxSensor *s, int finger, uint16_t *px)
     return r;
   for (;;)
     {
-      uint8_t cmd;
-      const uint8_t *data;
-      size_t dlen;
+      uint8_t cmd = 0;
+      const uint8_t *data = NULL;
+      size_t dlen = 0;
 
       r = read_pack (s, 2000, &flags, &pack, &plen);
       if (r == GX_ERR_TIMEOUT)
@@ -938,7 +951,9 @@ gx_sensor_frame (GxSensor *s, int finger, uint16_t *px)
               return fail (s, GX_ERR_PROTO, "the sensor asked for a new session");
             }
           else
-            note_unsolicited (s, 0xff, cmd, data, dlen);
+            {
+              note_unsolicited (s, 0xff, cmd, data, dlen);
+            }
         }
       free (pack);
       pack = NULL;

@@ -71,6 +71,7 @@ static int
 io_read (void *ctx, uint8_t *buf, size_t max, unsigned timeout_ms)
 {
   FpiDeviceGx533c *self = ctx;
+
   g_autoptr(GError) error = NULL;
   gsize done = 0;
   gboolean ok = g_usb_device_bulk_transfer (self->usb, 0x83, buf, max, &done, timeout_ms, NULL, &error);
@@ -98,7 +99,7 @@ static char *
 pick_state_dir (void)
 {
   const char *env = g_getenv ("GX533C_STATE_DIR");
-  g_autofree char *user = g_build_filename (g_get_user_state_dir (), "gx533c", NULL);
+  g_autofree char *user = g_build_filename (g_get_user_data_dir (), "gx533c", NULL);
   const char *tries[] = { env, "/var/lib/fprint/.gx533c", user };
 
   for (guint i = 0; i < G_N_ELEMENTS (tries); i++)
@@ -533,7 +534,7 @@ static void
 empty_touch (Op *op)
 {
   FpiDeviceGx533c *self = op->self;
-  uint16_t areas[GX_AREAS];
+  uint16_t areas[GX_AREAS] = { 0 };
 
   if (gx_sensor_read_areas (self->sensor, areas) != GX_OK)
     return;
@@ -853,6 +854,12 @@ op_done (gpointer data)
       fpi_device_identify_complete (dev, error);
       break;
 
+    case FPI_DEVICE_ACTION_NONE:
+    case FPI_DEVICE_ACTION_PROBE:
+    case FPI_DEVICE_ACTION_CAPTURE:
+    case FPI_DEVICE_ACTION_LIST:
+    case FPI_DEVICE_ACTION_DELETE:
+    case FPI_DEVICE_ACTION_CLEAR_STORAGE:
     default:
       g_clear_error (&error);
       break;
@@ -886,6 +893,12 @@ op_thread (gpointer data)
       run_verify (op);
       break;
 
+    case FPI_DEVICE_ACTION_NONE:
+    case FPI_DEVICE_ACTION_PROBE:
+    case FPI_DEVICE_ACTION_CAPTURE:
+    case FPI_DEVICE_ACTION_LIST:
+    case FPI_DEVICE_ACTION_DELETE:
+    case FPI_DEVICE_ACTION_CLEAR_STORAGE:
     default:
       break;
     }
@@ -930,7 +943,7 @@ gx_open (FpDevice *dev)
   self->claimed = TRUE;
   if (!self->state_dir)
     self->state_dir = pick_state_dir ();
-  self->io = (GxIo) { .ctx = self, .write = io_write, .read = io_read, .stop = io_stop };
+  self->io = (GxIo){ .ctx = self, .write = io_write, .read = io_read, .stop = io_stop };
   self->sensor = gx_sensor_new (&self->io);
   op_start (op_new (self, FPI_DEVICE_ACTION_OPEN));
 }

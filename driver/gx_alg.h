@@ -32,7 +32,9 @@ typedef struct
 } GxView;
 
 /* Raw finger frame + no-finger reference frame -> view. */
-void gx_clean (const uint16_t *frame, const uint16_t *reference, GxView *out);
+void gx_clean (const uint16_t *frame,
+               const uint16_t *reference,
+               GxView         *out);
 
 typedef struct
 {
@@ -63,9 +65,15 @@ GxTarget *gx_target_new (const GxMap *map);
 void      gx_target_free (GxTarget *t);
 
 /* Best placement of a view on one map. */
-void gx_match_map (const GxView *v, const GxTarget *t, float min_overlap, float power, GxMatch *out);
+void gx_match_map (const GxView   *v,
+                   const GxTarget *t,
+                   float           min_overlap,
+                   float           power,
+                   GxMatch        *out);
 /* Best placement over all maps of a template (builds targets as needed). */
-void gx_match (const GxView *v, const GxTemplate *tpl, GxMatch *out);
+void gx_match (const GxView     *v,
+               const GxTemplate *tpl,
+               GxMatch          *out);
 /* ncc_el minus what an unrelated finger reaches at that overlap. */
 float gx_margin (const GxMatch *m);
 /* Is this placement good enough to call it the same finger? */
@@ -73,7 +81,11 @@ int  gx_accept (const GxMatch *m);
 /* Is it good enough to also learn from? */
 int  gx_confident (const GxMatch *m);
 /* Paint the view onto the map where the map is empty. Returns pixels added. */
-int  gx_map_add (GxMap *map, const GxView *v, float angle, float tx, float ty);
+int  gx_map_add (GxMap        *map,
+                 const GxView *v,
+                 float         angle,
+                 float         tx,
+                 float         ty);
 
 /* Enrolment: feed touches one at a time, then finish. A touch that does not
  * connect to the map yet is kept aside and retried as the map grows. */
@@ -94,12 +106,18 @@ typedef struct
 
 GxEnroll *gx_enroll_new (void);
 void      gx_enroll_free (GxEnroll *e);
-int       gx_enroll_add (GxEnroll *e, const GxView *v);
+int       gx_enroll_add (GxEnroll     *e,
+                         const GxView *v);
 void      gx_enroll_finish (GxEnroll *e);
 void      gx_template_init (GxTemplate *tpl);
 /* After a confident match: extend the matched map. Returns pixels added. */
-int  gx_template_learn (GxTemplate *tpl, const GxView *v, const GxMatch *m);
+int  gx_template_learn (GxTemplate    *tpl,
+                        const GxView  *v,
+                        const GxMatch *m);
 
 /* Serialisation: returns malloc'd bytes, or NULL. */
-uint8_t *gx_template_pack (const GxTemplate *tpl, size_t *len);
-int      gx_template_unpack (GxTemplate *tpl, const uint8_t *data, size_t len);
+uint8_t *gx_template_pack (const GxTemplate *tpl,
+                           size_t           *len);
+int      gx_template_unpack (GxTemplate    *tpl,
+                             const uint8_t *data,
+                             size_t         len);

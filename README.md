@@ -141,7 +141,8 @@ No measurement exists yet on other people's fingers, on suspend and resume, or o
 ## Layout
 
 ```
-debian/   packaging for the .deb; packaging/build-deb.sh builds it in a container
+debian/   packaging for the .deb; packaging/build-deb.sh builds it in a container;
+          packaging/upstream-port.sh copies the driver into a libfprint source tree
 driver/   C sources: gx_core (sensor session), gx_alg (clean-up, map, matcher),
           gx_tod (libfprint module), test tools, install scripts
 proto/    Python prototype of the protocol and of the matcher, evaluation
