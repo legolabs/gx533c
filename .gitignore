@@ -1,0 +1,13 @@
+# fingerprint recordings, enrolled prints and logs never belong in the repository
+/data/
+/data_u16/
+/state/
+# local build inputs and outputs
+/sysroot/
+/.venv/
+__pycache__/
+/driver/tod/
+/driver/gx533c
+/driver/gx_eval
+/driver/fp_test
+*.o
