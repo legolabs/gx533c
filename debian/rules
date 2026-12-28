@@ -1,0 +1,17 @@
+#!/usr/bin/make -f
+# Portable flags: a packaged driver must not assume AVX2.
+export DEB_BUILD_MAINT_OPTIONS = hardening=+all
+include /usr/share/dpkg/buildflags.mk
+export CFLAGS := $(CFLAGS) $(CPPFLAGS)
+export LDFLAGS
+
+%:
+	dh $@
+
+override_dh_auto_build:
+	$(MAKE) -C driver tod/libgx533c-tod.so
+
+override_dh_auto_clean:
+	$(MAKE) -C driver clean
+
+override_dh_auto_install override_dh_auto_test:

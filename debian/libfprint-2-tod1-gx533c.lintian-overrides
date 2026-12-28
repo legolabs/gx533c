@@ -1,0 +1,4 @@
+# The only local diversion touched is the one made by this project's own
+# install.sh for the same file and the same place; it is converted into the
+# package's diversion so that removal restores Goodix's driver.
+libfprint-2-tod1-gx533c: package-uses-local-diversion [preinst:*]

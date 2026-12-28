@@ -1,0 +1,27 @@
+#!/bin/sh
+set -e
+PKG=libfprint-2-tod1-gx533c
+# amd64 only (see debian/control)
+BLOB=/usr/lib/x86_64-linux-gnu/libfprint-2/tod-1/libfprint-tod-goodix-53xc-0.0.6.so
+ASIDE=/usr/lib/gx533c-disabled
+
+if [ "$1" = remove ] || [ "$1" = abort-install ] || [ "$1" = disappear ]; then
+  if [ "$(dpkg-divert --listpackage "$BLOB")" = "$PKG" ]; then
+    # dpkg may have removed the driver directory with our module, if no
+    # other package owns it: the file set aside needs it to come back
+    if [ -e "$ASIDE/$(basename "$BLOB")" ]; then
+      mkdir -p "$(dirname "$BLOB")"
+    fi
+    dpkg-divert --package $PKG --rename --remove "$BLOB"
+  fi
+  rmdir "$ASIDE" 2>/dev/null || true
+  if [ -d /run/systemd/system ]; then
+    deb-systemd-invoke try-restart fprintd.service >/dev/null || true
+  fi
+fi
+if [ "$1" = purge ]; then
+  # the maps this driver learned; enrolled prints belong to fprintd and stay
+  rm -rf /var/lib/fprint/.gx533c
+fi
+
+#DEBHELPER#

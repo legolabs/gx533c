@@ -1,0 +1,36 @@
+Source: gx533c
+Section: libs
+Priority: optional
+Maintainer: Legolabs srl <34338274+legolabs@users.noreply.github.com>
+Build-Depends: debhelper-compat (= 13),
+               pkgconf | pkg-config,
+               libfprint-2-tod-dev,
+               libfprint-2-dev,
+               libgusb-dev,
+               libglib2.0-dev,
+               libusb-1.0-0-dev,
+               libssl-dev
+Standards-Version: 4.7.0
+Rules-Requires-Root: no
+Homepage: https://github.com/legolabs/gx533c
+Vcs-Git: https://github.com/legolabs/gx533c.git
+Vcs-Browser: https://github.com/legolabs/gx533c
+
+Package: libfprint-2-tod1-gx533c
+Architecture: amd64
+Depends: libfprint-2-tod1, ${shlibs:Depends}, ${misc:Depends}
+Recommends: fprintd
+Description: open libfprint driver for the Goodix 27c6:533c fingerprint reader
+ An open-source driver module for libfprint (TOD loader) for the Goodix
+ 27c6:533c fingerprint sensor found in the Dell XPS 15 9500 and reported in
+ the XPS 13 9300 and 9310. Fingerprints are matched on the host by this
+ driver.
+ .
+ Installing this package sets Goodix's binary driver for the same sensor
+ (libfprint-tod-goodix-53xc, from libfprint-2-tod1-goodix) aside with a
+ diversion, because both would claim the sensor; removing the package puts
+ it back. Fingers must be enrolled again after installing.
+ .
+ Experimental: tested on a single laptop. The false-accept rate of its
+ matcher has only been measured on a small sample. Install it only on
+ machines that have this sensor.

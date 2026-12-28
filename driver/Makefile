@@ -32,7 +32,7 @@ all: tod/libgx533c-tod.so gx533c gx_eval fp_test
 tod/libgx533c-tod.so: gx_tod.c gx_core.c gx_alg.c gx_core.h gx_alg.h tod.map
 	mkdir -p tod
 	$(CC) $(CFLAGS) -shared -fvisibility=hidden -Wl,--no-undefined -Wl,--version-script=tod.map \
-	  $(FP_CFLAGS) -o $@.new gx_tod.c gx_core.c gx_alg.c $(TOD_LIBS) -lssl -lcrypto -lm -lpthread
+	  $(FP_CFLAGS) $(LDFLAGS) -o $@.new gx_tod.c gx_core.c gx_alg.c $(TOD_LIBS) -lssl -lcrypto -lm -lpthread
 	mv $@.new $@
 
 # Talks to the sensor directly over libusb: info, one frame, touches.

@@ -1,0 +1,14 @@
+#!/bin/sh
+set -e
+
+if [ "$1" = configure ]; then
+  # fprintd loads driver modules when it starts
+  if [ -d /run/systemd/system ]; then
+    deb-systemd-invoke try-restart fprintd.service >/dev/null || true
+  fi
+  if [ -z "$2" ]; then
+    echo "gx533c: installed. Enrol your fingers again (Settings -> Users, or fprintd-enroll)."
+  fi
+fi
+
+#DEBHELPER#

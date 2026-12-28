@@ -1,0 +1,22 @@
+#!/bin/sh
+set -e
+PKG=libfprint-2-tod1-gx533c
+# amd64 only (see debian/control)
+BLOB=/usr/lib/x86_64-linux-gnu/libfprint-2/tod-1/libfprint-tod-goodix-53xc-0.0.6.so
+ASIDE=/usr/lib/gx533c-disabled
+KEPT=$ASIDE/libfprint-tod-goodix-53xc-0.0.6.so
+
+if [ "$1" = install ] || [ "$1" = upgrade ]; then
+  mkdir -p "$ASIDE"
+  owner=$(dpkg-divert --listpackage "$BLOB")
+  if [ "$owner" = LOCAL ] && [ "$(dpkg-divert --truename "$BLOB")" = "$KEPT" ]; then
+    # set aside earlier by this project's install.sh (same place): take it
+    # over as it is, so that removing the package puts the file back
+    dpkg-divert --local --no-rename --remove "$BLOB"
+    dpkg-divert --package $PKG --no-rename --divert "$KEPT" --add "$BLOB"
+  elif [ -z "$owner" ]; then
+    dpkg-divert --package $PKG --rename --divert "$KEPT" --add "$BLOB"
+  fi
+fi
+
+#DEBHELPER#

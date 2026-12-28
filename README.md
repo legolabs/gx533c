@@ -63,6 +63,19 @@ When that works:
 
 A clean build with `setup.sh` is checked on Ubuntu 26.04 and Ubuntu 24.04. The driver itself has only been run on 26.04.
 
+## Install the package (Ubuntu)
+
+Ready-made packages are attached to the [releases](https://github.com/legolabs/gx533c/releases). First check that the machine has the sensor ([above](#is-this-your-fingerprint-reader)), then, with the file for your Ubuntu release:
+
+```sh
+sudo apt install ./libfprint-2-tod1-gx533c_0.1.0~ubuntu26.04_amd64.deb
+fprintd-enroll          # enrol again: prints made with Goodix's driver do not apply
+```
+
+The package sets Goodix's driver for this sensor aside and `sudo apt remove libfprint-2-tod1-gx533c` puts it back. The packages are built without AVX2 requirements. Installing, removing and taking over from a manual install are tested in clean Ubuntu 26.04 and 24.04 containers; with a real sensor only the 26.04 build has been run.
+
+To build the package yourself: `packaging/build-deb.sh 26.04` (uses docker), or `dpkg-buildpackage -b -us -uc` on the target system.
+
 ## Build by hand
 
 ```sh
@@ -128,6 +141,7 @@ No measurement exists yet on other people's fingers, on suspend and resume, or o
 ## Layout
 
 ```
+debian/   packaging for the .deb; packaging/build-deb.sh builds it in a container
 driver/   C sources: gx_core (sensor session), gx_alg (clean-up, map, matcher),
           gx_tod (libfprint module), test tools, install scripts
 proto/    Python prototype of the protocol and of the matcher, evaluation

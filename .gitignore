@@ -11,3 +11,4 @@ __pycache__/
 /driver/gx_eval
 /driver/fp_test
 *.o
+/dist/
