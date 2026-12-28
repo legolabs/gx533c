@@ -44,7 +44,26 @@ In a side-by-side test on that laptop (same finger, same sitting), the stock dri
 - Ubuntu, or another distribution whose libfprint has the TOD loader (`libfprint-2-tod1`; Debian-based systems with that package should work the same way). Developed on Ubuntu 26.04 with libfprint 1.95.1+tod1 and sensor firmware `GF5288_GM168SEC_APP_13016`. Fedora, Arch and others ship libfprint without the TOD loader: there you need a TOD-enabled libfprint build, which has not been tried.
 - An x86-64 CPU with AVX2 for the default build flags (`CFLAGS` can be overridden).
 
-## Build
+## Quick start
+
+```sh
+git clone https://github.com/legolabs/gx533c.git
+cd gx533c
+./setup.sh
+```
+
+`setup.sh` checks that the machine has the `27c6:533c` sensor, installs the packages the build needs (it asks first), builds the driver and opens the sensor once through libfprint as a test. It changes nothing in the fingerprint set-up of the system.
+
+When that works:
+
+```sh
+./setup.sh install     # install for fprintd: login, lock screen, sudo
+./setup.sh uninstall   # remove it and put Goodix's driver back
+```
+
+A clean build with `setup.sh` is checked on Ubuntu 26.04 and Ubuntu 24.04. The driver itself has only been run on 26.04.
+
+## Build by hand
 
 ```sh
 sudo apt install build-essential pkg-config libfprint-2-tod-dev libfprint-2-dev \
@@ -79,12 +98,12 @@ fprintd must not be holding the sensor at that moment (it only does while someth
 ## Install
 
 ```sh
-sudo ./install.sh
+./setup.sh install        # or, after building by hand: sudo driver/install.sh
 ```
 
 This copies the module into libfprint's TOD directory and moves Goodix's `libfprint-tod-goodix-53xc-*.so` to `/usr/lib/gx533c-disabled` with `dpkg-divert`, because both drivers would claim the same sensor. Then enrol your fingers again (Settings → Users, or `fprintd-enroll`): prints enrolled with the Goodix driver do not apply to this one, and stay on disk untouched.
 
-`sudo ./uninstall.sh` puts everything back.
+`./setup.sh uninstall` (or `sudo driver/uninstall.sh`) puts everything back.
 
 ## Measurements
 
