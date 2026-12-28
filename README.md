@@ -1,10 +1,33 @@
-# gx533c
+# gx533c: open-source Linux driver for the Goodix 27c6:533c fingerprint reader
 
-An open libfprint driver for the Goodix `27c6:533c` fingerprint sensor (GF5288 behind a GM168SEC controller), the one found in the Dell XPS 15 9500 and its siblings.
+`gx533c` is an open-source libfprint driver for the **Goodix `27c6:533c` fingerprint sensor** (GF5288 behind a GM168SEC controller, firmware `GF5288_GM168SEC_APP_13016`), the reader built into the power button of the **Dell XPS 15 9500** and reported in the **Dell XPS 13 9300** and **XPS 13 9310**.
 
-It replaces Goodix's closed `libfprint-2-tod1-goodix` driver for this sensor. It loads through the same mechanism that driver uses on Ubuntu (libfprint "TOD" modules), so fprintd, GNOME, the lock screen and `sudo` use it without changes.
+It is a replacement for Goodix's closed-source `libfprint-2-tod1-goodix` driver (`libfprint-tod-goodix-53xc`, shown by fprintd as "Goodix Fingerprint Sensor 53xc"). It loads through the same mechanism that driver uses on Ubuntu (libfprint "TOD" modules), so fprintd, GNOME, the login and lock screen and `sudo` use it without changes.
 
-> **Experimental.** This driver has been tested on one laptop. Fingerprint matching is done by this code, on the host, and its false-accept rate has only been measured on a few dozen touches (see [Measurements](#measurements)). A fingerprint that unlocks your session is a security boundary: read the limits below before you rely on it.
+> **Experimental.** This driver has been tested on one laptop, a Dell XPS 15 9500. Fingerprint matching is done by this code, on the host, and its false-accept rate has only been measured on a few dozen touches (see [Measurements](#measurements)). A fingerprint that unlocks your session is a security boundary: read the [limits](#limits-you-should-know) before you rely on it.
+
+## Is this your fingerprint reader?
+
+```console
+$ lsusb | grep -i goodix
+Bus 001 Device 003: ID 27c6:533c Shenzhen Goodix Technology Co.,Ltd. FingerPrint
+```
+
+If the ID is `27c6:533c`, this driver is meant for your sensor. Other Goodix IDs (`27c6:5335`, `5395`, `530c`, `538c`, `538d`, `550a`, `5840`, ...) are different sensors and are **not** handled here; see [Other drivers](#other-drivers-for-goodix-sensors).
+
+| Laptop | Sensor | Status |
+|---|---|---|
+| Dell XPS 15 9500 | `27c6:533c` | tested (Ubuntu 26.04) |
+| Dell XPS 13 9300 | `27c6:533c` | same sensor according to other projects, untested here |
+| Dell XPS 13 9310 | `27c6:533c` | same sensor according to other projects, untested here |
+
+Reports from other machines are welcome: open an issue with your laptop model and the output of `driver/gx533c info`.
+
+## Why another driver
+
+The only driver Dell and Goodix ship for this sensor on Linux is a binary from January 2021 (`libfprint-2-tod1-goodix` 0.0.6), and upstream libfprint did not support the `533c` when this was written (December 2026). On the laptop this was written for, that driver often failed to recognise the enrolled finger, and it was seen taking fprintd down with `double free or corruption (out)`.
+
+In a side-by-side test on that laptop (same finger, same sitting), the stock driver matched 17 of 25 normal touches across its existing enrolment and a fresh one, and this driver 20 of 20. That is one machine and a small sample, not a benchmark; the details and the caveats are under [Measurements](#measurements).
 
 ## What it does
 
@@ -18,7 +41,7 @@ It replaces Goodix's closed `libfprint-2-tod1-goodix` driver for this sensor. It
 ## Requirements
 
 - The sensor must still have the factory all-zero pre-shared key. That is the state Goodix's Linux driver leaves it in. If another driver has set a different key (Windows' driver is reported to do so), `gx533c` refuses to start instead of rewriting it.
-- Ubuntu or another distribution whose libfprint has the TOD loader (`libfprint-2-tod1`). Developed on Ubuntu 26.04 with libfprint 1.95.1+tod1 and sensor firmware `GF5288_GM168SEC_APP_13016`.
+- Ubuntu, or another distribution whose libfprint has the TOD loader (`libfprint-2-tod1`; Debian-based systems with that package should work the same way). Developed on Ubuntu 26.04 with libfprint 1.95.1+tod1 and sensor firmware `GF5288_GM168SEC_APP_13016`. Fedora, Arch and others ship libfprint without the TOD loader: there you need a TOD-enabled libfprint build, which has not been tried.
 - An x86-64 CPU with AVX2 for the default build flags (`CFLAGS` can be overridden).
 
 ## Build
@@ -72,6 +95,8 @@ All on one unit and one person, in single sittings, minutes after enrolment. The
 - Mirrored copies of the owner's prints, used as stand-in impostors: 0 of 76 accepted.
 - Enrolment takes about 20 seconds; a match takes about 30 ms of computation once the frame is read.
 
+- Side by side with `libfprint-2-tod1-goodix` 0.0.6 on the same sensor, alternating blocks of five touches: the stock driver matched 11 of 15 touches with its existing enrolment and 6 of 10 with a fresh one; this driver matched 20 of 20. In four of five blocks the stock driver took 18 to 47 seconds to react to the first touch after being opened, and its process ended on its own twice (once confirmed as an abort). The stock driver ran outside fprintd for this test, alternating with this driver on the same sensor, so the slow first touch may be an effect of the test and not of that driver in normal use.
+
 No measurement exists yet on other people's fingers, on suspend and resume, or on any other machine.
 
 ## Limits you should know
@@ -93,6 +118,14 @@ docs/     notes on the sensor protocol
 ```
 
 Fingerprint recordings and enrolled prints are kept in `data/`, `data_u16/` and `state/`, which are ignored by git. Do not publish yours.
+
+## Other drivers for Goodix sensors
+
+If this one does not fit your sensor or distribution, these projects may:
+
+- [goodix-533c-driver](https://github.com/hellqvio86/goodix-533c-driver): a Rust driver and libfprint plugin for the same `27c6:533c`, verified by its author on Fedora.
+- [goodix53x5-libfprint](https://github.com/Kostanos/goodix53x5-libfprint): a libfprint fork for `27c6:5335` and related sensors (XPS 13 9305, XPS 15 7590), with `533c` support.
+- [goodix-fp-dump](https://github.com/goodix-fp-linux-dev/goodix-fp-dump): the community reverse-engineering effort for many Goodix sensors.
 
 ## Credits
 
