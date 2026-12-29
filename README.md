@@ -165,6 +165,10 @@ docs/     notes on the sensor protocol
 
 Fingerprint recordings and enrolled prints are kept in `data/`, `data_u16/` and `state/`, which are ignored by git. Do not publish yours.
 
+## Upstream status
+
+The driver is proposed for inclusion in libfprint as a draft: [libfprint merge request 730](https://gitlab.freedesktop.org/libfprint/libfprint/-/merge_requests/730). Until that is decided, the PPA and the packages above are the way to use it.
+
 ## Other drivers for Goodix sensors
 
 If this one does not fit your sensor or distribution, these projects may:
