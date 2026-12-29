@@ -180,7 +180,9 @@ gx_clean (const uint16_t *frame, const uint16_t *reference, GxView *out)
 
 /* ------------------------------------------------------------------ FFT */
 
-typedef struct { float re, im;
+typedef struct
+{
+  float re, im;
 } Cx;
 
 static float fft_cos[NF / 2], fft_sin[NF / 2];
@@ -399,7 +401,9 @@ combine (float ncc, float frac, float power)
   return ncc * (power == 1.0f ? frac : sqrtf (frac));
 }
 
-typedef struct { float score, angle, tx, ty;
+typedef struct
+{
+  float score, angle, tx, ty;
 } Cand;
 
 /* Insert into a list sorted by descending score, dropping near-duplicates. */
@@ -454,8 +458,10 @@ coarse_angle (CoarseJob *job, int ai, Cx *z)
   Cand *top = job->top[ai];
 
   for (int k = 0; k < 3; k++)
-    top[k] = (Cand){ -8, 0, 0, 0 }
-  ;
+    {
+      top[k].score = -8;
+      top[k].angle = top[k].tx = top[k].ty = 0;
+    }
   /* z = rotated touch + i * rotated mask: one FFT carries both. */
   memset (z, 0, sizeof (Cx) * NF * NF);
   for (int y = 0; y < HH; y++)
@@ -696,7 +702,9 @@ elastic (const GxView *v, const GxMap *map, float ang, float tx, float ty)
   return (float) (spt / sqrt (spp * stt > 1e-6 ? spp * stt : 1e-6));
 }
 
-typedef struct { float score, ncc, frac, ang, tx, ty;
+typedef struct
+{
+  float score, ncc, frac, ang, tx, ty;
 } Fine;
 
 static Fine
